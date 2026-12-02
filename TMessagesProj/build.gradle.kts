@@ -161,6 +161,7 @@ dependencies {
     compileOnly(libs.checker.compat.qual)
     compileOnly(libs.checker.qual)
     implementation(libs.firebase.messaging)
+    implementation(libs.firebase.pnv)
     implementation(libs.firebase.config)
     implementation(libs.firebase.appindexing)
     implementation(libs.play.services.vision)
@@ -192,7 +193,9 @@ dependencies {
     implementation(libs.media3.dash)
     implementation(libs.media3.hls)
     implementation(libs.media3.session)
-    implementation(project(":jlatexmath"))
+    implementation(project(":libs:jlatexmath"))
+    implementation(project(":libs:webrtc"))
+    implementation(libs.androidx.swiperefreshlayout)
 
     implementation(libs.kotlin.stdlib.common)
     implementation(libs.kotlin.stdlib)
@@ -279,6 +282,7 @@ android {
 
     buildFeatures {
         buildConfig = true
+        aidl = true
     }
 
     //noinspection WrongGradleMethod
@@ -287,6 +291,7 @@ android {
     defaultConfig {
         externalNativeBuild {
             cmake {
+                targets += listOf("tmessages.49", "twidget")
                 arguments += listOf(
                     "-DANDROID_STL=c++_static",
                     "-DANDROID_PLATFORM=android-27",

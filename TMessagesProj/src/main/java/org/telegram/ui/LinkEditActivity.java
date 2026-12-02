@@ -72,6 +72,7 @@ import org.telegram.ui.ActionBar.AdjustPanLayoutHelper;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.ActionBar.ThemeDescription;
 import org.telegram.ui.Cells.EditTextCell;
 import org.telegram.ui.Cells.HeaderCell;
@@ -530,7 +531,7 @@ public class LinkEditActivity extends BaseFragment {
             TLRPC.ChatFull chatFull = MessagesController.getInstance(currentAccount).getChatFull(chatId);
             if (inviteToEdit == null && ChatObject.isChannelAndNotMegaGroup(MessagesController.getInstance(currentAccount).getChat(chatId)) && chatFull != null && chatFull.paid_media_allowed || inviteToEdit != null && inviteToEdit.subscription_pricing != null) {
                 subCell = new TextCheckCell(context);
-                subCell.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
+                ThemeBind.backgroundColor(subCell, Theme.key_windowBackgroundWhite);
                 subCell.setDrawCheckRipple(true);
                 subCell.setTextAndCheck(getString(R.string.RequireMonthlyFee), false, true);
                 if (inviteToEdit != null) {
@@ -572,7 +573,7 @@ public class LinkEditActivity extends BaseFragment {
 
                 subPriceView = new TextView(context);
                 subPriceView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
-                subPriceView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText3));
+                ThemeBind.textColor(subPriceView, Theme.key_windowBackgroundWhiteGrayText3);
                 subEditPriceCell = new EditTextCell(context, getString(getConnectionsManager().isTestBackend() ? R.string.RequireMonthlyFeePriceHintTest5Minutes : R.string.RequireMonthlyFeePriceHint), false, false, -1, resourceProvider) {
                     private boolean ignoreTextChanged;
                     @Override
@@ -584,15 +585,15 @@ public class LinkEditActivity extends BaseFragment {
                         } else {
                             try {
                                 long stars = Long.parseLong(newText.toString());
-                                if (stars > getMessagesController().starsSubscriptionAmountMax) {
+                                if (stars > getMessagesController().config.starsSubscriptionAmountMax.get()) {
                                     ignoreTextChanged = true;
-                                    stars = getMessagesController().starsSubscriptionAmountMax;
+                                    stars = getMessagesController().config.starsSubscriptionAmountMax.get();
                                     setText(Long.toString(stars));
                                     ignoreTextChanged = false;
                                 }
                                 subPriceView.setText(formatString(
                                         getConnectionsManager().isTestBackend() ? R.string.RequireMonthlyFeePriceTest5Minutes : R.string.RequireMonthlyFeePrice,
-                                        BillingController.getInstance().formatCurrency((long) (stars / 1000.0 * MessagesController.getInstance(currentAccount).starsUsdWithdrawRate1000), "USD")
+                                        BillingController.getInstance().formatCurrency((long) (stars / 1000.0 * MessagesController.getInstance(currentAccount).config.starsUsdWithdrawRate1000.get()), "USD")
                                 ));
                             } catch (Exception e) {
                                 FileLog.e(e);
@@ -602,7 +603,7 @@ public class LinkEditActivity extends BaseFragment {
                 };
                 subEditPriceCell.editText.setInputType(InputType.TYPE_CLASS_NUMBER);
                 subEditPriceCell.editText.setRawInputType(InputType.TYPE_CLASS_NUMBER);
-                subEditPriceCell.setBackgroundColor(getThemedColor(Theme.key_windowBackgroundWhite));
+                ThemeBind.backgroundColor(subEditPriceCell, Theme.key_windowBackgroundWhite, getResourceProvider());
                 subEditPriceCell.hideKeyboardOnEnter();
                 subEditPriceCell.addView(subPriceView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL | Gravity.RIGHT, 0, 0, 19, 0));
 
